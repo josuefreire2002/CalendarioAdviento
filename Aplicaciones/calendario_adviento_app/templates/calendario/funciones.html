@@ -1,0 +1,326 @@
+<script>
+{% verbatim %}
+const adventDays = Array.from(document.getElementById('advent-content').content.querySelectorAll('article[data-day]'), (article) => {
+  const link = article.querySelector('a');
+  return {
+    day: Number(article.dataset.day),
+    type: article.dataset.type,
+    wine: article.dataset.tone === 'vino',
+    badge: article.querySelector('span').textContent.trim(),
+    title: article.querySelector('h3').textContent.trim(),
+    message: article.querySelector('p').textContent.trim(),
+    imageUrl: article.dataset.imageUrl,
+    url: link?.getAttribute('href'),
+    buttonLabel: link?.textContent.trim()
+  };
+});
+
+(() => {
+  'use strict';
+
+  const storageKey = 'elisa_adviento_2026';
+  const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (id) => document.getElementById(id);
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const modalIcons = { vale: 'ticket', link: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
+  const states = {
+    locked: { text: 'Bloqueado', icon: 'lock' },
+    available: { text: 'Abrir sorpresa', icon: 'gift' },
+    opened: { text: 'Abierto ✓', icon: 'check' }
+  };
+  const confettiColors = ['#d4af37', '#f3d5a0', '#fffaf3', '#7a1c2e', '#c97289'];
+  const cards = new Map();
+  const modal = $('surprise');
+  const modalContent = $('surprise-shell');
+  const celebration = $('celebration');
+  const confettiCanvas = $('confetti-canvas');
+  const toastWrap = $('toast-wrap');
+  const progressCount = $('progress-count');
+  const progressBar = $('progress');
+  const openedDays = readOpenedDays();
+  let lastCard;
+  let toastTimeout;
+  let midnightTimeout;
+  let fireConfetti;
+
+  function readOpenedDays() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      return new Set(Array.isArray(saved) ? saved.filter((day) => (
+        Number.isInteger(day) && day >= 1 && day <= adventDays.length
+      )) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function rememberOpenedDay(day) {
+    openedDays.add(day);
+    readOpenedDays().forEach((savedDay) => openedDays.add(savedDay));
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...openedDays].sort((a, b) => a - b)));
+    } catch {
+      // The calendar remains usable for this visit if storage is blocked.
+    }
+  }
+
+  function dayState(day, date) {
+    if (openedDays.has(day)) return 'opened';
+    if (date.getMonth() === 11 && day <= date.getDate()) return 'available';
+    return 'locked';
+  }
+
+  function makeCard(entry) {
+    const card = $('day-card-template').content.querySelector('button').cloneNode(true);
+    card.classList.toggle('berry', entry.wine);
+    card.dataset.day = entry.day;
+    card.querySelector('.day-number').textContent = entry.day;
+    card.addEventListener('click', () => handleDay(entry, card));
+    cards.set(entry.day, {
+      card,
+      seal: card.querySelector('.day-seal'),
+      status: card.querySelector('.day-status')
+    });
+    return card;
+  }
+
+  function refreshCalendar() {
+    const date = new Date();
+    for (const [day, { card, seal, status }] of cards) {
+      const state = dayState(day, date);
+      if (card.dataset.state === state) continue;
+      card.dataset.state = state;
+      card.setAttribute('aria-label', `Día ${day}: ${states[state].text}`);
+      seal.innerHTML = icon(states[state].icon);
+      status.textContent = states[state].text;
+    }
+    const label = `${openedDays.size} / ${adventDays.length} descubiertos`;
+    if (progressCount.textContent !== label) progressCount.textContent = label;
+    progressBar.value = openedDays.size;
+  }
+
+  function refreshAtMidnight() {
+    window.clearTimeout(midnightTimeout);
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    midnightTimeout = window.setTimeout(() => {
+      refreshCalendar();
+      refreshAtMidnight();
+    }, midnight - now + 100);
+  }
+
+  function showLockedToast(day, card) {
+    card.classList.remove('is-shaking');
+    void card.offsetWidth;
+    card.classList.add('is-shaking');
+    const toast = document.createElement('p');
+    toast.className = 'toast';
+    toast.innerHTML = icon('lock');
+    const message = document.createElement('span');
+    message.textContent = `¡Sin hacer trampa, Elisa! Esta sorpresa se desbloquea el ${day} de diciembre ✨`;
+    toast.append(message);
+    toastWrap.replaceChildren(toast);
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => toastWrap.replaceChildren(), 4600);
+  }
+
+  function handleDay(entry, card) {
+    const state = dayState(entry.day, new Date());
+    if (state === 'locked') {
+      showLockedToast(entry.day, card);
+      refreshCalendar();
+      return;
+    }
+
+    toastWrap.replaceChildren();
+    lastCard = card;
+    showSurprise(entry);
+    if (state === 'available') {
+      rememberOpenedDay(entry.day);
+      refreshCalendar();
+      celebrate();
+    }
+  }
+
+  function photoSource(value) {
+    if (!value || value.startsWith('PEGAR_AQUI_')) return null;
+    try {
+      const url = new URL(value, document.baseURI);
+      const isEmbeddedImage = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i.test(value);
+      return ['https:', 'http:', 'file:'].includes(url.protocol) || isEmbeddedImage ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function musicSource(value) {
+    try {
+      const url = new URL(value);
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function makePhoto(entry) {
+    const figure = document.createElement('figure');
+    figure.className = 'polaroid';
+    const frame = document.createElement('div');
+    frame.className = 'photo-frame';
+    const caption = document.createElement('figcaption');
+    caption.id = 'surprise-message';
+    caption.textContent = entry.message;
+    figure.append(frame, caption);
+
+    const photoFallback = (text) => {
+      const placeholder = document.createElement('span');
+      placeholder.className = 'photo-fallback';
+      placeholder.innerHTML = icon('camera');
+      placeholder.append(text);
+      frame.replaceChildren(placeholder);
+    };
+    const source = photoSource(entry.imageUrl);
+    if (!source) {
+      photoFallback('Foto por añadir');
+      return figure;
+    }
+    const photo = document.createElement('img');
+    photo.alt = 'Una foto de Elisa y su pareja';
+    photo.decoding = 'async';
+    photo.addEventListener('error', () => photoFallback('No se pudo cargar la foto.'), { once: true });
+    photo.src = source;
+    frame.append(photo);
+    return figure;
+  }
+
+  function makeMessage(entry) {
+    const message = document.createElement('p');
+    message.className = 'message';
+    message.id = 'surprise-message';
+    message.textContent = entry.message;
+    return message;
+  }
+
+  function showModalNote(message) {
+    const note = $('modal-note');
+    note.hidden = false;
+    note.textContent = message;
+  }
+
+  function makeMusicAction(entry) {
+    const url = musicSource(entry.url);
+    const action = document.createElement(url ? 'a' : 'button');
+    action.className = 'action';
+    action.textContent = entry.buttonLabel || 'Escuchar ahora 🎵';
+    if (url) {
+      action.href = url;
+      action.target = '_blank';
+      action.rel = 'noopener noreferrer';
+    } else {
+      action.type = 'button';
+      action.addEventListener('click', () => showModalNote('El enlace de música aún está por añadir.'));
+    }
+    return action;
+  }
+
+  function showSurprise(entry) {
+    $('surprise-icon').innerHTML = icon(modalIcons[entry.type]);
+    $('surprise-date').textContent = `${entry.day} de diciembre`;
+    $('surprise-badge').textContent = entry.badge;
+    $('surprise-title').textContent = entry.title;
+    $('surprise-body').replaceChildren(entry.type === 'foto' ? makePhoto(entry) : makeMessage(entry));
+    const actions = $('surprise-actions');
+    actions.replaceChildren();
+    if (entry.day === 1) actions.append($('welcome-coupon-template').content.cloneNode(true));
+    else if (entry.type === 'link') actions.append(makeMusicAction(entry));
+    $('modal-note').hidden = true;
+    $('modal-note').textContent = '';
+    modal.showModal();
+    modalContent.scrollTop = 0;
+  }
+
+  function celebrate() {
+    if (prefersLessMotion.matches) return;
+    if (typeof window.confetti?.create === 'function') {
+      const { clientWidth, clientHeight } = celebration;
+      if (confettiCanvas.width !== clientWidth) confettiCanvas.width = clientWidth;
+      if (confettiCanvas.height !== clientHeight) confettiCanvas.height = clientHeight;
+      fireConfetti ??= window.confetti.create(confettiCanvas);
+      fireConfetti({ particleCount: 70, spread: 78, startVelocity: 32, ticks: 140,
+        origin: { x: .5, y: .56 }, colors: confettiColors, disableForReducedMotion: true });
+      return;
+    }
+
+    // A small offline burst keeps the celebration available when the CDN cannot load.
+    if (typeof Element.prototype.animate !== 'function') return;
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('span');
+      const x = (Math.random() - .5) * Math.min(celebration.clientWidth * .84, 490);
+      const y = -(50 + Math.random() * 125);
+      const spin = (Math.random() - .5) * 630;
+      piece.className = 'confetti-piece';
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.background = confettiColors[i % confettiColors.length];
+      celebration.append(piece);
+      const animation = piece.animate([
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: `translate(${x * .55}px, ${y}px) rotate(${spin * .5}deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(${x}px, 170px) rotate(${spin}deg)`, opacity: 0 }
+      ], { duration: 800 + Math.random() * 380, easing: 'ease-out' });
+      animation.addEventListener('finish', () => piece.remove(), { once: true });
+    }
+  }
+
+  function makeSnow() {
+    if (prefersLessMotion.matches) return;
+    const count = window.matchMedia('(max-width: 599px)').matches ? 10 : 21;
+    const flakes = Array.from({ length: count }, (_, i) => {
+      const flake = document.createElement('i');
+      flake.style.setProperty('--x', `${(i + Math.random()) * 100 / count}%`);
+      flake.style.setProperty('--size', `${1.2 + Math.random() * 2.6}px`);
+      flake.style.setProperty('--opacity', `${.2 + Math.random() * .36}`);
+      flake.style.setProperty('--duration', `${13 + Math.random() * 15}s`);
+      flake.style.setProperty('--delay', `${-Math.random() * 26}s`);
+      flake.style.setProperty('--drift', `${-38 + Math.random() * 76}px`);
+      return flake;
+    });
+    $('snow').replaceChildren(...flakes);
+  }
+
+  $('days').append(...adventDays.map(makeCard));
+  refreshCalendar();
+  refreshAtMidnight();
+  makeSnow();
+
+  $('close-surprise').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (event) => {
+    if (event.target !== modal) return;
+    const bounds = modal.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
+  });
+  modal.addEventListener('close', () => lastCard?.focus({ preventScroll: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refreshCalendar();
+      refreshAtMidnight();
+    }
+  });
+  window.addEventListener('focus', () => {
+    refreshCalendar();
+    refreshAtMidnight();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === storageKey) {
+      readOpenedDays().forEach((day) => openedDays.add(day));
+      refreshCalendar();
+    }
+  });
+  prefersLessMotion.addEventListener('change', () => {
+    if (prefersLessMotion.matches) $('snow').replaceChildren();
+    else makeSnow();
+  });
+})();
+{% endverbatim %}
+</script>
