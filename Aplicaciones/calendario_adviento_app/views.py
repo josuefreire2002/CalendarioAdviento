@@ -1,5 +1,4 @@
 from datetime import date
-from urllib.parse import urlsplit
 
 from django.http import HttpResponse
 from django.middleware.csrf import rotate_token
@@ -20,8 +19,8 @@ content_policy = (
 )
 
 
-def page(request, template, status=200, error="", preview=False):
-    response = render(request, template, {"error": error, "calendar_preview": preview}, status=status)
+def page(request, template, status=200, error=""):
+    response = render(request, template, {"error": error}, status=status)
     policy = content_policy
     if template == "calendario.html":
         policy += "; frame-src https://www.youtube-nocookie.com"
@@ -40,16 +39,6 @@ def cookie_name(request):
 
 def current_token(request):
     return request.COOKIES.get(cookie_name(request), "")
-
-
-def local_preview(request):
-    if request.GET.get("preview") != "true" or request.is_secure():
-        return False
-    host = urlsplit(f"//{request.get_host()}").hostname
-    return (host in {"127.0.0.1", "localhost", "::1"}
-            and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
-            and not request.headers.get("Forwarded")
-            and not request.headers.get("X-Forwarded-For"))
 
 
 @never_cache
@@ -97,7 +86,7 @@ def iniciar_sesion(request):
 def calendario(request):
     if not calendar_access.is_active(current_token(request)):
         return redirect_to("inicio")
-    return page(request, "calendario.html", preview=local_preview(request))
+    return page(request, "calendario.html")
 
 
 @never_cache

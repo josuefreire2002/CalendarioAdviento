@@ -23,13 +23,11 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   'use strict';
 
   const storageKey = 'elisa_adviento_2026';
-  const inPreview = document.body.dataset.preview === 'true';
   const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (id) => document.getElementById(id);
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
   const states = {
-    locked: { text: 'Bloqueado', icon: 'lock' },
     available: { text: 'Abrir sorpresa', icon: 'gift' },
     opened: { text: 'Abierto ✓', icon: 'check' }
   };
@@ -39,13 +37,10 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   const modalContent = $('surprise-shell');
   const celebration = $('celebration');
   const confettiCanvas = $('confetti-canvas');
-  const toastWrap = $('toast-wrap');
   const progressCount = $('progress-count');
   const progressBar = $('progress');
   const openedDays = readOpenedDays();
   let lastCard;
-  let toastTimeout;
-  let midnightTimeout;
   let fireConfetti;
 
   function readOpenedDays() {
@@ -61,19 +56,12 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
 
   function rememberOpenedDay(day) {
     openedDays.add(day);
-    if (inPreview) return;
     readOpenedDays().forEach((savedDay) => openedDays.add(savedDay));
     try {
       localStorage.setItem(storageKey, JSON.stringify([...openedDays].sort((a, b) => a - b)));
     } catch {
       // The calendar remains usable for this visit if storage is blocked.
     }
-  }
-
-  function dayState(day, date) {
-    if (openedDays.has(day)) return 'opened';
-    if (inPreview || (date.getMonth() === 11 && day <= date.getDate())) return 'available';
-    return 'locked';
   }
 
   function makeCard(entry) {
@@ -91,9 +79,8 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   }
 
   function refreshCalendar() {
-    const date = new Date();
     for (const [day, { card, seal, status }] of cards) {
-      const state = dayState(day, date);
+      const state = openedDays.has(day) ? 'opened' : 'available';
       if (card.dataset.state === state) continue;
       card.dataset.state = state;
       card.setAttribute('aria-label', `Día ${day}: ${states[state].text}`);
@@ -105,44 +92,10 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     progressBar.value = openedDays.size;
   }
 
-  function refreshAtMidnight() {
-    window.clearTimeout(midnightTimeout);
-    const now = new Date();
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
-    midnightTimeout = window.setTimeout(() => {
-      refreshCalendar();
-      refreshAtMidnight();
-    }, midnight - now + 100);
-  }
-
-  function showLockedToast(day, card) {
-    card.classList.remove('is-shaking');
-    void card.offsetWidth;
-    card.classList.add('is-shaking');
-    const toast = document.createElement('p');
-    toast.className = 'toast';
-    toast.innerHTML = icon('lock');
-    const message = document.createElement('span');
-    message.textContent = `¡Sin hacer trampa amor! Esta sorpresa se desbloquea el ${day} de diciembre ✨`;
-    toast.append(message);
-    toastWrap.replaceChildren(toast);
-    window.clearTimeout(toastTimeout);
-    toastTimeout = window.setTimeout(() => toastWrap.replaceChildren(), 4600);
-  }
-
   function handleDay(entry, card) {
-    const state = dayState(entry.day, new Date());
-    if (state === 'locked') {
-      showLockedToast(entry.day, card);
-      refreshCalendar();
-      return;
-    }
-
-    toastWrap.replaceChildren();
     lastCard = card;
     showSurprise(entry);
-    if (state === 'available') {
+    if (!openedDays.has(entry.day)) {
       rememberOpenedDay(entry.day);
       refreshCalendar();
       celebrate();
@@ -326,7 +279,6 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
 
   $('days').append(...adventDays.map(makeCard));
   refreshCalendar();
-  refreshAtMidnight();
   makeSnow();
 
   $('close-surprise').addEventListener('click', () => modal.close());
@@ -340,18 +292,8 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     $('surprise-actions').querySelector('.track-frame')?.remove();
     lastCard?.focus({ preventScroll: true });
   });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      refreshCalendar();
-      refreshAtMidnight();
-    }
-  });
-  window.addEventListener('focus', () => {
-    refreshCalendar();
-    refreshAtMidnight();
-  });
   window.addEventListener('storage', (event) => {
-    if (!inPreview && event.key === storageKey) {
+    if (event.key === storageKey) {
       readOpenedDays().forEach((day) => openedDays.add(day));
       refreshCalendar();
     }
