@@ -1,13 +1,16 @@
 from collections import deque
 from hashlib import scrypt
 from hmac import compare_digest
-from secrets import token_urlsafe
+from re import fullmatch
 from threading import Lock
 from time import monotonic
 
+from django.contrib.sessions.backends.db import SessionStore
+
 
 USERNAME = "elisa.rubio"
-SESSION_SECONDS = 8 * 60 * 60
+SESSION_SECONDS = 30 * 24 * 60 * 60
+SESSION_ACCOUNT_KEY = "adviento_elisa_account"
 RATE_WINDOW = 60
 RATE_LIMIT = 6
 ACCOUNT_SALT = bytes.fromhex("2c35a2c75fde01b996839af4942d57ca")
@@ -20,13 +23,13 @@ class TooManyAttempts(Exception):
 
 class CalendarAccess:
     def __init__(self):
-        self.sessions = {}
         self.attempts = deque()
         self.lock = Lock()
 
     def is_active(self, token):
-        with self.lock:
-            return self.sessions.get(token, 0) > monotonic()
+        if not fullmatch(r"[a-z0-9]{32}", token):
+            return False
+        return SessionStore(session_key=token).get(SESSION_ACCOUNT_KEY) == USERNAME
 
     def sign_in(self, username, selected):
         now = monotonic()
@@ -44,16 +47,14 @@ class CalendarAccess:
         if not (date_valid and user_valid):
             return None
 
-        token = token_urlsafe(32)
-        now = monotonic()
+        session = SessionStore()
+        session[SESSION_ACCOUNT_KEY] = USERNAME
+        session.set_expiry(SESSION_SECONDS)
+        session.create()
         with self.lock:
             self.attempts.clear()
-            self.sessions = {key: limit for key, limit in self.sessions.items() if limit > now}
-            if len(self.sessions) >= 32:
-                del self.sessions[next(iter(self.sessions))]
-            self.sessions[token] = now + SESSION_SECONDS
-        return token
+        return session.session_key
 
     def sign_out(self, token):
-        with self.lock:
-            self.sessions.pop(token, None)
+        if self.is_active(token):
+            SessionStore(session_key=token).delete()

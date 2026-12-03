@@ -91,6 +91,22 @@
       margin-inline-start: calc(34px + .6rem);
     }
     .masthead-date .icon { display: none; }
+    .preview-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .45rem 1rem;
+      margin-top: 1rem;
+      padding: .75rem .9rem;
+      border: 1px solid #a477585e;
+      border-radius: 9px;
+      background: #452431;
+      color: var(--gold-light);
+      font-size: .875rem;
+      line-height: 1.5;
+    }
+    .preview-banner p { margin: 0; }
+    .preview-banner a { text-underline-offset: .2em; }
     .session-form { grid-area: 1 / 2 / 3 / 3; margin: 0; }
     .sign-out {
       min-height: 44px;
@@ -433,6 +449,54 @@
     .welcome-coupon h3 { margin: .35rem 0 .25rem; color: #542033; font: 500 1.4rem/1.25 var(--serif); text-wrap: balance; }
     .welcome-coupon p { margin: 0; font-size: .9rem; line-height: 1.55; }
     .modal-note { margin: .7rem 0 0; color: #762039; font-size: .89rem; line-height: 1.5; }
+    .track-player {
+      margin-top: 1rem;
+      padding: .75rem;
+      border: 1px solid #733746;
+      border-radius: 13px;
+      background: radial-gradient(ellipse at 0 0, #592435, transparent 75%), #28131c;
+      color: var(--cream);
+      text-align: left;
+    }
+    .track-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .72rem; }
+    .track-cover {
+      display: grid;
+      place-items: center;
+      width: 60px;
+      aspect-ratio: 1;
+      border: 1px solid #ed8d835e;
+      border-radius: 8px;
+      background: radial-gradient(circle at 18% 0, #ef8270, #91293e 55%, #481926 100%);
+    }
+    .track-cover span {
+      width: 76%;
+      aspect-ratio: 1;
+      border: 1px solid #2d0d16;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f5cf92 0 5%, #b34352 7% 27%, transparent 29%),
+        repeating-radial-gradient(circle, #29111a 0 2px, #5e2a37 3px 4px);
+      box-shadow: 0 3px 8px #290a1780;
+    }
+    .track-meta { display: grid; gap: .26rem; min-width: 0; overflow-wrap: anywhere; }
+    .track-artist { line-height: 1.25; }
+    .track-album { color: #e6bcc8; font-size: .8125rem; }
+    .track-play {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #efc38d;
+      color: #351b23;
+    }
+    .track-play:hover { background: #ffdaaa; }
+    .track-play svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+    .track-player :focus-visible { outline-color: #ffdcad; }
+    .track-media { margin-top: .7rem; }
+    .track-frame { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #160b10; }
+    .track-link { display: inline-flex; align-items: center; min-height: 44px; color: #f4d0a5; font-size: .8125rem; text-underline-offset: .18em; }
 
     .toast-wrap {
       position: fixed;
@@ -519,7 +583,7 @@
     }
   </style>
 </head>
-<body>
+<body{% if calendar_preview %} data-preview="true"{% endif %}>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8H8.5a2.5 2.5 0 1 1 2.3-3.5L12 8Zm0 0h3.5a2.5 2.5 0 1 0-2.3-3.5L12 8Z"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 4h2m4 0h2m-8 3h2"/></symbol>
@@ -550,6 +614,12 @@
     </header>
 
     <main class="wrap">
+      {% if calendar_preview %}
+      <aside class="preview-banner">
+        <p><strong>Vista previa.</strong> Los 24 sobres se pueden abrir y el progreso de prueba no se guarda.</p>
+        <a href="{% url 'adviento_calendario' %}">Salir de la vista previa</a>
+      </aside>
+      {% endif %}
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg> Calendario de Adviento</p>
@@ -595,6 +665,7 @@
 
   <div class="toast-wrap" role="status" aria-live="polite" aria-atomic="true" id="toast-wrap"></div>
   {% include 'calendario/tarjetas.html' %}
+  {% include 'calendario/reproductor.html' %}
   {% include 'calendario/funciones.html' %}
 </body>
 </html>

@@ -10,6 +10,10 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     title: article.querySelector('h3').textContent.trim(),
     message: article.querySelector('p').textContent.trim(),
     imageUrl: article.dataset.imageUrl,
+    artist: article.dataset.artist,
+    album: article.dataset.album,
+    videoId: article.dataset.videoId,
+    start: Number(article.dataset.start),
     url: link?.getAttribute('href'),
     buttonLabel: link?.textContent.trim()
   };
@@ -19,10 +23,11 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   'use strict';
 
   const storageKey = 'elisa_adviento_2026';
+  const inPreview = document.body.dataset.preview === 'true';
   const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (id) => document.getElementById(id);
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const modalIcons = { vale: 'ticket', link: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
+  const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
   const states = {
     locked: { text: 'Bloqueado', icon: 'lock' },
     available: { text: 'Abrir sorpresa', icon: 'gift' },
@@ -56,6 +61,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
 
   function rememberOpenedDay(day) {
     openedDays.add(day);
+    if (inPreview) return;
     readOpenedDays().forEach((savedDay) => openedDays.add(savedDay));
     try {
       localStorage.setItem(storageKey, JSON.stringify([...openedDays].sort((a, b) => a - b)));
@@ -66,7 +72,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
 
   function dayState(day, date) {
     if (openedDays.has(day)) return 'opened';
-    if (date.getMonth() === 11 && day <= date.getDate()) return 'available';
+    if (inPreview || (date.getMonth() === 11 && day <= date.getDate())) return 'available';
     return 'locked';
   }
 
@@ -224,6 +230,35 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     return action;
   }
 
+  function makeSongPlayer(entry) {
+    const player = $('song-player-template').content.firstElementChild.cloneNode(true);
+    player.querySelector('.track-artist').textContent = entry.artist;
+    player.querySelector('.track-album').textContent = entry.album;
+
+    const play = player.querySelector('.track-play');
+    const media = player.querySelector('.track-media');
+    const link = player.querySelector('.track-link');
+    const start = Number.isSafeInteger(entry.start) && entry.start >= 0 ? entry.start : 0;
+    link.href = `https://www.youtube.com/watch?v=${entry.videoId}&t=${start}s`;
+    play.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.className = 'track-frame';
+      frame.title = `Reproductor de ${entry.title} de ${entry.artist}`;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      const url = new URL(`/embed/${entry.videoId}`, 'https://www.youtube-nocookie.com');
+      url.search = new URLSearchParams({ start: String(start), autoplay: '1', playsinline: '1', rel: '0' });
+      media.prepend(frame);
+      media.hidden = false;
+      play.hidden = true;
+      frame.focus({ preventScroll: true });
+      frame.scrollIntoView({ block: 'nearest' });
+      frame.src = url.href;
+    }, { once: true });
+    return player;
+  }
+
   function showSurprise(entry) {
     $('surprise-icon').innerHTML = icon(modalIcons[entry.type]);
     $('surprise-date').textContent = `${entry.day} de diciembre`;
@@ -233,6 +268,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     const actions = $('surprise-actions');
     actions.replaceChildren();
     if (entry.day === 1) actions.append($('welcome-coupon-template').content.cloneNode(true));
+    else if (entry.type === 'musica') actions.append(makeSongPlayer(entry));
     else if (entry.type === 'link') actions.append(makeMusicAction(entry));
     $('modal-note').hidden = true;
     $('modal-note').textContent = '';
@@ -300,7 +336,10 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
   });
-  modal.addEventListener('close', () => lastCard?.focus({ preventScroll: true }));
+  modal.addEventListener('close', () => {
+    $('surprise-actions').querySelector('.track-frame')?.remove();
+    lastCard?.focus({ preventScroll: true });
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       refreshCalendar();
@@ -312,7 +351,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     refreshAtMidnight();
   });
   window.addEventListener('storage', (event) => {
-    if (event.key === storageKey) {
+    if (!inPreview && event.key === storageKey) {
       readOpenedDays().forEach((day) => openedDays.add(day));
       refreshCalendar();
     }
