@@ -12,6 +12,8 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     imageUrl: article.dataset.imageUrl,
     artist: article.dataset.artist,
     album: article.dataset.album,
+    spotifyId: article.dataset.spotifyId,
+    audioUrl: article.dataset.audioUrl,
     videoId: article.dataset.videoId,
     start: Number(article.dataset.start),
     url: link?.getAttribute('href'),
@@ -183,32 +185,71 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     return action;
   }
 
+  function setupLocalAudio(player, url, start) {
+    const audio = document.createElement('audio');
+    audio.src = url;
+    audio.preload = 'none';
+    player.append(audio);
+
+    const play = player.querySelector('.track-play');
+    const playSymbol = play.querySelector('.play-symbol');
+    const pauseSymbol = play.querySelector('.pause-symbol');
+    const note = player.querySelector('.track-note');
+    let started = false;
+    play.hidden = false;
+
+    function updateButton() {
+      const playing = !audio.paused && !audio.ended;
+      play.setAttribute('aria-label', playing ? 'Pausar la canción' : 'Reproducir el fragmento');
+      playSymbol.setAttribute('hidden', '');
+      pauseSymbol.setAttribute('hidden', '');
+      (playing ? pauseSymbol : playSymbol).removeAttribute('hidden');
+    }
+
+    for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, updateButton);
+    audio.addEventListener('loadedmetadata', () => {
+      if (audio.duration <= start) audio.currentTime = 0;
+    }, { once: true });
+
+    play.addEventListener('click', async () => {
+      if (!audio.paused && !audio.ended) {
+        audio.pause();
+        return;
+      }
+      note.hidden = true;
+      try {
+        if (!started || audio.ended) {
+          audio.currentTime = audio.duration <= start ? 0 : start;
+          started = true;
+        }
+        await audio.play();
+      } catch {
+        if (modal.open && player.isConnected) note.hidden = false;
+        updateButton();
+      }
+    });
+  }
+
   function makeSongPlayer(entry) {
     const player = $('song-player-template').content.firstElementChild.cloneNode(true);
     player.querySelector('.track-artist').textContent = entry.artist;
     player.querySelector('.track-album').textContent = entry.album;
 
-    const play = player.querySelector('.track-play');
     const media = player.querySelector('.track-media');
     const link = player.querySelector('.track-link');
     const start = Number.isSafeInteger(entry.start) && entry.start >= 0 ? entry.start : 0;
     link.href = `https://www.youtube.com/watch?v=${entry.videoId}&t=${start}s`;
-    play.addEventListener('click', () => {
+    if (entry.audioUrl) {
+      setupLocalAudio(player, entry.audioUrl, start);
+    } else if (/^[A-Za-z0-9]{22}$/.test(entry.spotifyId)) {
       const frame = document.createElement('iframe');
       frame.className = 'track-frame';
-      frame.title = `Reproductor de ${entry.title} de ${entry.artist}`;
+      frame.title = `${entry.title} de ${entry.artist} en Spotify`;
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      const url = new URL(`/embed/${entry.videoId}`, 'https://www.youtube-nocookie.com');
-      url.search = new URLSearchParams({ start: String(start), autoplay: '1', playsinline: '1', rel: '0' });
+      frame.src = `https://open.spotify.com/embed/track/${entry.spotifyId}?theme=0`;
       media.prepend(frame);
-      media.hidden = false;
-      play.hidden = true;
-      frame.focus({ preventScroll: true });
-      frame.scrollIntoView({ block: 'nearest' });
-      frame.src = url.href;
-    }, { once: true });
+    }
     return player;
   }
 
@@ -289,7 +330,13 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
         event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
   });
   modal.addEventListener('close', () => {
-    $('surprise-actions').querySelector('.track-frame')?.remove();
+    const actions = $('surprise-actions');
+    const audio = actions.querySelector('audio');
+    if (audio) {
+      audio.pause();
+      audio.remove();
+    }
+    actions.querySelector('.track-frame')?.remove();
     lastCard?.focus({ preventScroll: true });
   });
   window.addEventListener('storage', (event) => {

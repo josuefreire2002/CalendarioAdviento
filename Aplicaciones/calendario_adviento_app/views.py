@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.contrib.staticfiles import finders
 from django.http import HttpResponse
 from django.middleware.csrf import rotate_token
 from django.shortcuts import render
@@ -20,11 +21,12 @@ content_policy = (
 
 
 def page(request, template, status=200, error=""):
-    response = render(request, template, {"error": error}, status=status)
+    context = {"error": error}
     policy = content_policy
     if template == "calendario.html":
-        policy += "; frame-src https://www.youtube-nocookie.com"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        policy += "; frame-src https://open.spotify.com; media-src 'self'"
+        context["rojo_audio_disponible"] = bool(finders.find("calendario_adviento/rojo.mp3"))
+    response = render(request, template, context, status=status)
     response.headers["Content-Security-Policy"] = policy
     return response
 

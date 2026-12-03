@@ -1,3 +1,4 @@
+{% load static %}
 <!-- Edita el título, el mensaje o el enlace de cada sobre en su bloque. -->
 <template id="advent-content">
   <article data-day="1" data-type="texto">
@@ -12,7 +13,9 @@
     <p>Este vale es para el perfume que mas te guste amor mío. De preferencia el del amll jaja</p>
   </article>
 
-  <article data-day="3" data-type="musica" data-artist="J Balvin" data-album="Colores" data-video-id="kstg8zZ1ceE" data-start="26">
+  <article data-day="3" data-type="musica" data-artist="J Balvin" data-album="Colores"
+           data-spotify-id="15LVP5LPjpIwj16qdOzDmG" data-video-id="kstg8zZ1ceE" data-start="26"
+           {% if rojo_audio_disponible %}data-audio-url="{% static 'calendario_adviento/rojo.mp3' %}"{% endif %}>
     <span>Una canción para ti 🎵</span>
     <h3>Rojo</h3>
     <p>Amor mío, te amo tanto que, si pudiera volver al día en que te conocí, te elegiría otra vez, con la misma ilusión y con todo mi corazón.</p>

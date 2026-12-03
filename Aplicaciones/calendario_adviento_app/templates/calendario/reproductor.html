@@ -6,11 +6,13 @@
         <strong class="track-artist"></strong>
         <span class="track-album"></span>
       </div>
-      <button class="track-play" type="button" aria-label="Reproducir el fragmento">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.9a.8.8 0 0 0-1.2.7v12.8a.8.8 0 0 0 1.2.7l10.1-6.4a.8.8 0 0 0 0-1.4z"/></svg>
+      <button class="track-play" type="button" aria-label="Reproducir el fragmento" hidden>
+        <svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.9a.8.8 0 0 0-1.2.7v12.8a.8.8 0 0 0 1.2.7l10.1-6.4a.8.8 0 0 0 0-1.4z"/></svg>
+        <svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
       </button>
     </div>
-    <div class="track-media" hidden>
+    <div class="track-media">
+      <p class="track-note" role="status" hidden>No se pudo reproducir el audio. Puedes abrir el fragmento en YouTube.</p>
       <a class="track-link" target="_blank" rel="noopener">Abrir el fragmento en YouTube</a>
     </div>
   </section>
