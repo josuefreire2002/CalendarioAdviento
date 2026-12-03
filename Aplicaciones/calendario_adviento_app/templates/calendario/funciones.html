@@ -25,11 +25,13 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   'use strict';
 
   const storageKey = 'elisa_adviento_2026';
+  const calendarYear = 2026;
   const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (id) => document.getElementById(id);
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
   const states = {
+    locked: { text: 'Bloqueado', icon: 'lock' },
     available: { text: 'Abrir sorpresa', icon: 'gift' },
     opened: { text: 'Abierto ✓', icon: 'check' }
   };
@@ -39,10 +41,11 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   const modalContent = $('surprise-shell');
   const celebration = $('celebration');
   const confettiCanvas = $('confetti-canvas');
-  const progressCount = $('progress-count');
-  const progressBar = $('progress');
+  const toastWrap = $('toast-wrap');
   const openedDays = readOpenedDays();
   let lastCard;
+  let toastTimeout;
+  let midnightTimeout;
   let fireConfetti;
 
   function readOpenedDays() {
@@ -81,23 +84,58 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   }
 
   function refreshCalendar() {
+    const now = new Date();
     for (const [day, { card, seal, status }] of cards) {
-      const state = openedDays.has(day) ? 'opened' : 'available';
+      const state = dayState(day, now);
       if (card.dataset.state === state) continue;
       card.dataset.state = state;
       card.setAttribute('aria-label', `Día ${day}: ${states[state].text}`);
       seal.innerHTML = icon(states[state].icon);
       status.textContent = states[state].text;
     }
-    const label = `${openedDays.size} / ${adventDays.length} descubiertos`;
-    if (progressCount.textContent !== label) progressCount.textContent = label;
-    progressBar.value = openedDays.size;
+  }
+
+  function dayState(day, now) {
+    if (now < new Date(calendarYear, 11, day)) return 'locked';
+    return openedDays.has(day) ? 'opened' : 'available';
+  }
+
+  function refreshAtMidnight() {
+    window.clearTimeout(midnightTimeout);
+    const now = new Date();
+    refreshCalendar();
+    const nextMidnight = new Date(now);
+    nextMidnight.setHours(24, 0, 0, 0);
+    midnightTimeout = window.setTimeout(refreshAtMidnight, nextMidnight - now + 100);
+  }
+
+  function showLockedMessage(day, card) {
+    card.classList.remove('is-shaking');
+    void card.offsetWidth;
+    card.classList.add('is-shaking');
+    const toast = document.createElement('p');
+    toast.className = 'toast';
+    toast.innerHTML = icon('lock');
+    const text = document.createElement('span');
+    text.textContent = `¡Sin hacer trampa, amor! Esta sorpresa se desbloquea el ${day} de diciembre. ✨`;
+    toast.append(text);
+    toastWrap.replaceChildren(toast);
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => toastWrap.replaceChildren(), 4600);
   }
 
   function handleDay(entry, card) {
+    const state = dayState(entry.day, new Date());
+    if (state === 'locked') {
+      showLockedMessage(entry.day, card);
+      refreshCalendar();
+      return;
+    }
+
+    toastWrap.replaceChildren();
     lastCard = card;
     showSurprise(entry);
-    if (!openedDays.has(entry.day)) {
+    if (state === 'available') {
       rememberOpenedDay(entry.day);
       refreshCalendar();
       celebrate();
@@ -319,7 +357,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   }
 
   $('days').append(...adventDays.map(makeCard));
-  refreshCalendar();
+  refreshAtMidnight();
   makeSnow();
 
   $('close-surprise').addEventListener('click', () => modal.close());
@@ -339,6 +377,10 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     actions.querySelector('.track-frame')?.remove();
     lastCard?.focus({ preventScroll: true });
   });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshAtMidnight();
+  });
+  window.addEventListener('focus', refreshAtMidnight);
   window.addEventListener('storage', (event) => {
     if (event.key === storageKey) {
       readOpenedDays().forEach((day) => openedDays.add(day));
