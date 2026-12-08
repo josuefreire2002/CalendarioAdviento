@@ -1,0 +1,64 @@
+<template id="trivia-template">
+  <form class="trivia" aria-label="Trivia del día 8">
+    <fieldset class="trivia-question" data-answer="a">
+      <legend>1. En una partida seria de Parchís, apostándolo todo, ¿quién gana?</legend>
+      <label class="trivia-option">
+        <input type="radio" name="parchis" value="a" data-feedback="Correcto!, pero es momento de que hoy lo demuestres jaja">
+        <span>a) Elisa en modo no aburrida</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="parchis" value="b">
+        <span>b) Josue, obviamente</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="parchis" value="c">
+        <span>c) Empate técnico jaja</span>
+      </label>
+      <p class="trivia-feedback" role="status"></p>
+    </fieldset>
+
+    <fieldset class="trivia-question" data-answer="c">
+      <legend>2. ¿Cuál fue la primera película que terminamos de ver juntos?</legend>
+      <label class="trivia-option">
+        <input type="radio" name="pelicula" value="a">
+        <span>a) El Stand de los besos</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="pelicula" value="b" data-feedback="Esa no la acabamos de ver amor jaja">
+        <span>b) Karate Kid</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="pelicula" value="c">
+        <span>c) A todos los chicos de los que me enamoré</span>
+      </label>
+      <p class="trivia-feedback" role="status"></p>
+    </fieldset>
+
+    <fieldset class="trivia-question" data-answer="d" data-wrong-feedback="Era todas las anteriores pero ni modo jaja">
+      <legend>3. Esta es fácil, amor. ¿Quién es mi persona favorita, la que nunca me canso de ver?</legend>
+      <label class="trivia-option">
+        <input type="radio" name="favorita" value="a">
+        <span>a) Elisa, la chica que me encanta</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="favorita" value="b">
+        <span>b) Elisa Rubio, la chica de mis sueños</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="favorita" value="c">
+        <span>c) La chica más bella del mundo (Tú)</span>
+      </label>
+      <label class="trivia-option">
+        <input type="radio" name="favorita" value="d">
+        <span>d) Todas las anteriores</span>
+      </label>
+      <p class="trivia-feedback" role="status"></p>
+    </fieldset>
+
+    <button class="action trivia-submit" type="submit" hidden>Ver resultados</button>
+    <section class="trivia-result" tabindex="-1" aria-labelledby="trivia-score" aria-describedby="trivia-result-message" hidden>
+      <h3 id="trivia-score"></h3>
+      <p id="trivia-result-message"></p>
+    </section>
+  </form>
+</template>

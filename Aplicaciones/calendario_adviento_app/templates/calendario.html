@@ -404,6 +404,44 @@
       text-decoration: none;
     }
     .action:hover { background: #5f1728; }
+    .trivia { display: grid; gap: 1rem; margin-top: 1rem; text-align: left; }
+    .trivia-question {
+      min-width: 0;
+      margin: 0;
+      padding: .65rem;
+      border: 1px solid #dcbca3;
+      border-radius: 10px;
+      background: #fff7ea;
+    }
+    .trivia-question legend { padding: 0 .3rem; color: #612333; font-weight: 700; line-height: 1.4; }
+    .trivia-option {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .5rem;
+      border: 1px solid #e2c6ae;
+      border-radius: 7px;
+      color: var(--ink);
+      background: var(--cream);
+      font-size: .9rem;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+    .trivia-option + .trivia-option { margin-top: .35rem; }
+    .trivia-option input { margin: 0; accent-color: var(--wine); }
+    .trivia-option:has(input:disabled) { cursor: default; }
+    .trivia-option[data-result='correct'] { border-color: #729472; background: #edf3e7; }
+    .trivia-option[data-result='incorrect'] { border-color: #bd7082; background: #fae8ec; }
+    .trivia-feedback { margin: .45rem .1rem 0; font-size: .875rem; font-weight: 600; line-height: 1.45; }
+    .trivia-feedback:empty { margin: 0; }
+    .trivia-feedback[data-result='correct'] { color: #345b39; }
+    .trivia-feedback[data-result='incorrect'] { color: #7e293f; }
+    .trivia-submit { width: 100%; margin-top: 0; }
+    .trivia-result { padding: .9rem; border: 1px solid #d4aa71; border-radius: 9px; background: #f6e5d3; color: var(--ink); text-align: center; }
+    .trivia-result h3 { margin: 0 0 .35rem; color: #612333; font-family: var(--serif); }
+    .trivia-result p { margin: 0; line-height: 1.55; }
     .welcome-coupon {
       margin-top: 1rem;
       padding: .85rem .75rem 1rem;
@@ -616,6 +654,7 @@
   <div class="toast-wrap" role="status" aria-live="polite" aria-atomic="true" id="toast-wrap"></div>
   {% include 'calendario/tarjetas.html' %}
   {% include 'calendario/reproductor.html' %}
+  {% include 'calendario/trivia.html' %}
   {% include 'calendario/funciones.html' %}
 </body>
 </html>

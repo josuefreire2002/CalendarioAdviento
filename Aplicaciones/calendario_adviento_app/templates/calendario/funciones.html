@@ -29,7 +29,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (id) => document.getElementById(id);
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles' };
+  const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles', trivia: 'sparkles' };
   const states = {
     locked: { text: 'Bloqueado', icon: 'lock' },
     available: { text: 'Abrir sorpresa', icon: 'gift' },
@@ -43,6 +43,8 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   const confettiCanvas = $('confetti-canvas');
   const toastWrap = $('toast-wrap');
   const openedDays = readOpenedDays();
+  const triviaKey = `${storageKey}_trivia_8`;
+  const triviaProgress = { answers: {}, submitted: false };
   let lastCard;
   let toastTimeout;
   let midnightTimeout;
@@ -291,6 +293,100 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     return player;
   }
 
+  function makeTrivia() {
+    const form = $('trivia-template').content.firstElementChild.cloneNode(true);
+    const questions = [...form.querySelectorAll('fieldset')].map((fieldset) => {
+      const options = [...fieldset.querySelectorAll('input')];
+      return { fieldset, options, name: options[0].name, feedback: fieldset.querySelector('.trivia-feedback') };
+    });
+    const submit = form.querySelector('.trivia-submit');
+    const result = form.querySelector('.trivia-result');
+
+    function readSavedAnswers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(triviaKey));
+        for (const question of questions) {
+          const answer = saved?.answers?.[question.name];
+          if (question.options.some((option) => option.value === answer)) triviaProgress.answers[question.name] = answer;
+        }
+        if (saved?.submitted === true) triviaProgress.submitted = true;
+      } catch {
+        // If browser storage is unavailable, answers still survive in this tab.
+      }
+    }
+
+    function saveAnswers() {
+      try {
+        localStorage.setItem(triviaKey, JSON.stringify(triviaProgress));
+      } catch {
+        // The quiz can be completed even when browser storage is unavailable.
+      }
+    }
+
+    function selectedAnswer(question) {
+      return question.options.find((option) => option.value === triviaProgress.answers[question.name]);
+    }
+
+    function render() {
+      let answered = 0;
+      let score = 0;
+      for (const question of questions) {
+        const choice = selectedAnswer(question);
+        if (!choice) continue;
+        answered += 1;
+        const correct = choice.value === question.fieldset.dataset.answer;
+        if (correct) score += 1;
+        const status = correct ? 'correct' : 'incorrect';
+        const feedback = choice.dataset.feedback || (correct ? '¡Correcto!' : question.fieldset.dataset.wrongFeedback || 'Respuesta incorrecta.');
+        if (question.feedback.textContent !== feedback) question.feedback.textContent = feedback;
+        question.feedback.dataset.result = status;
+        choice.closest('label').dataset.result = status;
+        for (const option of question.options) {
+          option.checked = option === choice;
+          option.disabled = option !== choice;
+        }
+      }
+
+      const complete = answered === questions.length;
+      submit.hidden = !complete || triviaProgress.submitted;
+      result.hidden = !complete || !triviaProgress.submitted;
+      if (!result.hidden) {
+        result.querySelector('h3').textContent = `Acertaste ${score} de ${questions.length}.`;
+        result.querySelector('p').textContent = score >= 2
+          ? '¡Te ganaste unas increíbles fresas con crema con tu novio cerca del terminal! 🍓'
+          : 'Casi, amor. Gracias por jugar conmigo. 💛';
+      }
+      return score;
+    }
+
+    form.addEventListener('change', (event) => {
+      const choice = event.target;
+      if (!choice.matches('input[type="radio"]') || !choice.checked) return;
+      readSavedAnswers();
+      triviaProgress.answers[choice.name] ??= choice.value;
+      saveAnswers();
+      render();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      readSavedAnswers();
+      if (!questions.every(selectedAnswer) || triviaProgress.submitted) {
+        render();
+        return;
+      }
+      triviaProgress.submitted = true;
+      saveAnswers();
+      const score = render();
+      result.focus();
+      if (score >= 2) celebrate();
+    });
+
+    readSavedAnswers();
+    render();
+    return form;
+  }
+
   function showSurprise(entry) {
     $('surprise-icon').innerHTML = icon(modalIcons[entry.type]);
     $('surprise-date').textContent = `${entry.day} de diciembre`;
@@ -302,6 +398,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     if (entry.day === 1) actions.append($('welcome-coupon-template').content.cloneNode(true));
     else if (entry.type === 'musica') actions.append(makeSongPlayer(entry));
     else if (entry.type === 'link') actions.append(makeMusicAction(entry));
+    else if (entry.type === 'trivia') actions.append(makeTrivia());
     $('modal-note').hidden = true;
     $('modal-note').textContent = '';
     modal.showModal();
