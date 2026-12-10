@@ -10,6 +10,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     title: article.querySelector('h3').textContent.trim(),
     message: article.querySelector('p').textContent.trim(),
     imageUrl: article.dataset.imageUrl,
+    gallery: article.querySelector('.anniversary-gallery'),
     artist: article.dataset.artist,
     album: article.dataset.album,
     spotifyId: article.dataset.spotifyId,
@@ -29,7 +30,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (id) => document.getElementById(id);
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', texto: 'note', reto: 'sparkles', trivia: 'sparkles' };
+  const modalIcons = { vale: 'ticket', link: 'music', musica: 'music', foto: 'camera', galeria: 'camera', texto: 'note', reto: 'sparkles', trivia: 'sparkles' };
   const states = {
     locked: { text: 'Bloqueado', icon: 'lock' },
     available: { text: 'Abrir sorpresa', icon: 'gift' },
@@ -388,6 +389,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
   }
 
   function showSurprise(entry) {
+    modal.classList.toggle('surprise--anniversary', Boolean(entry.gallery));
     $('surprise-icon').innerHTML = icon(modalIcons[entry.type]);
     $('surprise-date').textContent = `${entry.day} de diciembre`;
     $('surprise-badge').textContent = entry.badge;
@@ -399,6 +401,7 @@ const adventDays = Array.from(document.getElementById('advent-content').content.
     else if (entry.type === 'musica') actions.append(makeSongPlayer(entry));
     else if (entry.type === 'link') actions.append(makeMusicAction(entry));
     else if (entry.type === 'trivia') actions.append(makeTrivia());
+    else if (entry.gallery) actions.append(entry.gallery.cloneNode(true));
     $('modal-note').hidden = true;
     $('modal-note').textContent = '';
     modal.showModal();
