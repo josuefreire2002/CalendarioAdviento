@@ -3,8 +3,9 @@
 <template id="advent-content">
   <article data-day="1" data-type="texto">
     <span>Día 1 • Bienvenida</span>
-    <h3>Empieza diciembre <3</h3>
-    <p>Es el primer día de diciembre amor, y la mejor parte de mi mes ya eres tú. Prepárate, porque cada día hasta Navidad tiene una pequeña sorpresa pensada para sacarte una sonrisa.</p>
+    <h3>Empieza diciembre <3< /h3>
+        <p>Es el primer día de diciembre amor, y la mejor parte de mi mes ya eres tú. Prepárate, porque cada día hasta
+          Navidad tiene una pequeña sorpresa pensada para sacarte una sonrisa.</p>
   </article>
 
   <article data-day="2" data-type="vale" data-tone="vino">
@@ -14,11 +15,13 @@
   </article>
 
   <article data-day="3" data-type="musica" data-artist="J Balvin" data-album="Colores"
-           data-spotify-id="380HmhwTE2NJgawn1NwkXi" data-video-id="kstg8zZ1ceE" data-start="26"
-           {% if rojo_audio_disponible %}data-audio-url="{% static 'calendario_adviento/rojo.mp3' %}"{% endif %}>
+    data-spotify-id="380HmhwTE2NJgawn1NwkXi" data-video-id="kstg8zZ1ceE" data-start="26" {% if rojo_audio_disponible
+    %}data-audio-url="{% static 'calendario_adviento/rojo.mp3' %}" {% endif %}>
     <span>Una canción para ti 🎵</span>
     <h3>Rojo</h3>
-    <p>Amor mío, te amo tanto que, si pudiera volver al día en que te conocí, te elegiría otra vez, con la misma ilusión y con todo mi corazón. <br>Es por ello que quiero recordar contigo esta cancion que e su momento fue algo para los doas, y que hasta ahora me recuerda a ti cada vezque la escucho {</p>
+    <p>Amor mío, te amo tanto que, si pudiera volver al día en que te conocí, te elegiría otra vez, con la misma ilusión
+      y con todo mi corazón. <br>Es por ello que quiero recordar contigo esta cancion que e su momento fue algo para los
+      doas, y que hasta ahora me recuerda a ti cada vezque la escucho {</p>
   </article>
 
   <article data-day="4" data-type="texto">
@@ -36,7 +39,8 @@
   <article data-day="6" data-type="vale">
     <span>Vale para la mejor novia</span>
     <h3>Válido hasta el viernes 11 jaja</h3>
-    <p>Cupón válido para realizar una actividad, la que mas te guste, tu eliges la fecha y la hora (Obvio fuera de nuestros horarios jaja).</p>
+    <p>Cupón válido para realizar una actividad, la que mas te guste, tu eliges la fecha y la hora (Obvio fuera de
+      nuestros horarios jaja).</p>
   </article>
 
   <!--<article data-day="7" data-type="foto" data-tone="vino" data-image-url="PEGAR_AQUI_URL_O_RUTA_DE_FOTO_JUNTOS">
@@ -44,13 +48,14 @@
     <h3>Uno de mis momentos favoritos</h3>
     <p>Mi amor, de todas nuestras fotos, esta es de mis favoritas porque resume exactamente lo bien que se siente estar a tu lado.</p>
   </article> -->
-  <article data-day="7" data-type="texto" data-tone="vino" >
+  <article data-day="7" data-type="texto" data-tone="vino">
     <span>Frase que me recuerda a ti </span>
     <h3>Es una frase que nos describe un poco amor</h3>
     <p>Fuimos novios casi de inmediato, al mes ya teniamos planes a futuro, y ahora no me imagino una vida sin ti...
-      Siempre serás mi "Esto nunca tuvo sentido, fuimos en contra de la ley universal", ya que para nuestro amor o existen leyes amor bella 
+      Siempre serás mi "Esto nunca tuvo sentido, fuimos en contra de la ley universal", ya que para nuestro amor o
+      existen leyes amor bella
     </p>
-  </article> 
+  </article>
   <article data-day="8" data-type="trivia">
     <span>Trivia para mi amor 🍓</span>
     <h3>¿Cuánto sabes de nosotros?</h3>
@@ -66,51 +71,57 @@
   <article data-day="10" data-type="galeria" data-tone="vino">
     <span>Nuestro aniversario</span>
     <h3>Seis meses juntos</h3>
-    <p>Felices 6 meses, mi amor. En este medio año contigo entendí que lo mejor de una relación no son solo los momentos grandes, sino lo bien que se siente ser equipo en lo cotidiano: desde bailar juntos hasta la última canción hasta compartir un domingo cualquiera cumpliendo nuestros antojos. Gracias por caminar a mi lado, por confiar en nosotros y por todo lo que estamos empezando a construir. Que estos seis meses sean apenas el comienzo de todo lo que nos espera.<br>Hoy tengo una cita especial contigo amor jaja, no faltes</p>
+    <p>Felices 6 meses, mi amor. En este medio año contigo entendí que lo mejor de una relación no son solo los momentos
+      grandes, sino lo bien que se siente ser equipo en lo cotidiano: desde bailar juntos hasta la última canción hasta
+      compartir un domingo cualquiera cumpliendo nuestros antojos. Gracias por caminar a mi lado, por confiar en
+      nosotros y por todo lo que estamos empezando a construir. Que estos seis meses sean apenas el comienzo de todo lo
+      que nos espera.<br>Hoy tengo una cita especial contigo amor jaja, no faltes</p>
 
     <section class="anniversary-gallery" aria-labelledby="anniversary-gallery-title">
       <h3 id="anniversary-gallery-title">Nuestros recuerdos</h3>
       <ul class="anniversary-photos" role="list">
         <li class="anniversary-photo anniversary-photo--wide">
           <img src="{% static 'fotos_juntos/foto_cuatro.jpeg' %}" width="1655" height="1170" decoding="async"
-               alt="Elisa y Josue juntos en el carro">
+            alt="Elisa y Josue juntos en el carro">
         </li>
         <li class="anniversary-photo">
-          <img src="{% static 'fotos_juntos/foto_uno.jpeg' %}" width="1170" height="2080" loading="lazy" decoding="async"
-               alt="Elisa y Josue en una selfie con ropa elegante">
+          <img src="{% static 'fotos_juntos/foto_uno.jpeg' %}" width="1170" height="2080" loading="lazy"
+            decoding="async" alt="Elisa y Josue en una selfie con ropa elegante">
         </li>
         <li class="anniversary-photo">
-          <img src="{% static 'fotos_juntos/foto_dos.jpeg' %}" width="1170" height="2080" loading="lazy" decoding="async"
-               alt="Elisa y Josue en una selfie de noche">
+          <img src="{% static 'fotos_juntos/foto_dos.jpeg' %}" width="1170" height="2080" loading="lazy"
+            decoding="async" alt="Elisa y Josue en una selfie de noche">
         </li>
         <li class="anniversary-photo anniversary-photo--wide">
           <div class="anniversary-photo-rotated">
-            <img src="{% static 'fotos_juntos/foto_tres.jpeg' %}" width="1170" height="2080" loading="lazy" decoding="async"
-                 alt="Elisa y Josue con sudaderas amarillas">
+            <img src="{% static 'fotos_juntos/foto_tres.jpeg' %}" width="1170" height="2080" loading="lazy"
+              decoding="async" alt="Elisa y Josue con sudaderas amarillas">
           </div>
         </li>
         <li class="anniversary-photo">
-          <img src="{% static 'fotos_juntos/foto_cinco.jpeg' %}" width="1170" height="2080" loading="lazy" decoding="async"
-               alt="Josue abrazando a Elisa al aire libre">
+          <img src="{% static 'fotos_juntos/foto_cinco.jpeg' %}" width="1170" height="2080" loading="lazy"
+            decoding="async" alt="Josue abrazando a Elisa al aire libre">
         </li>
         <li class="anniversary-photo">
-          <img src="{% static 'fotos_juntos/foto_seis.jpeg' %}" width="1170" height="2080" loading="lazy" decoding="async"
-               alt="Elisa y Josue en una selfie al aire libre">
+          <img src="{% static 'fotos_juntos/foto_seis.jpeg' %}" width="1170" height="2080" loading="lazy"
+            decoding="async" alt="Elisa y Josue en una selfie al aire libre">
         </li>
       </ul>
     </section>
   </article>
 
-  <article data-day="11" >
+  <article data-day="11">
     <span>Recordatorio diario</span>
     <h3>Mi amor, eres maravillosa</h3>
-    <p>Y por eso me siento tan afortunado de estar contigo, porque eres una persona increíble, inteligente y hermosa.</p>
+    <p>Y por eso me siento tan afortunado de estar contigo, porque eres una persona increíble, inteligente y hermosa.
+    </p>
   </article>
 
   <article data-day="12" data-type="vale" data-tone="vino">
     <span>Sorpresa de Voz 🎙️</span>
     <h3>Nota de voz exclusiva</h3>
-    <p>Amor mío, cobra este vale hoy mismo y te envío un audio contándote qué es lo que más disfruto de estar a tu lado.</p>
+    <p>Amor mío, cobra este vale hoy mismo y te envío un audio contándote qué es lo que más disfruto de estar a tu lado.
+    </p>
   </article>
 
   <article data-day="13" data-type="vale">
@@ -122,79 +133,96 @@
   <article data-day="14" data-type="texto" data-tone="vino">
     <span>Top 3 ✨</span>
     <h3>Tres cosas que me encantan de ti</h3>
-    <p>1. Tu risa contagiosa. 2. Lo concentrada que te pones cuando juegas. 3. Tu estilo y lo increíble que te ves siempre que te arreglas.</p>
+    <p>1. Tu risa contagiosa. 2. Lo concentrada que te pones cuando juegas. 3. Tu estilo y lo increíble que te ves
+      siempre que te arreglas.</p>
   </article>
 
   <article data-day="15" data-type="vale">
     <span>Para la mujer mas bella del mundo</span>
     <h3>Y mas enojona jaja </h3>
-    <p>Bueno amor, en este dia reescribi lo que estaba planeado. Solo queria decirte que hay veces que nos pasan cosas malas o cosas que nos puede hacer morir de las iras, recien paso lo del carrito, y tal vez pasen mas cosas asi en un futuro, eso no significa que vas a estar sola en esto, siempre voy a estar contigo para apoyarte en todo amor, sobre todo cuando las cosas se nos compliquen o nos pasen cosas tristes. Te ves bellisima enojada eso si jaja, pero recuerda amor que tu lo puedes solucionar todo, eres la persona mas capaz que conozco, y siempre que pueda te apoyare, asi que adelante con ese carrito que tenemos que cambiarle la bateria amor jaja</p>
+    <p>Bueno amor, en este dia reescribi lo que estaba planeado. Solo queria decirte que hay veces que nos pasan cosas
+      malas o cosas que nos puede hacer morir de las iras, recien paso lo del carrito, y tal vez pasen mas cosas asi en
+      un futuro, eso no significa que vas a estar sola en esto, siempre voy a estar contigo para apoyarte en todo amor,
+      sobre todo cuando las cosas se nos compliquen o nos pasen cosas tristes. Te ves bellisima enojada eso si jaja,
+      pero recuerda amor que tu lo puedes solucionar todo, eres la persona mas capaz que conozco, y siempre que pueda te
+      apoyare, asi que adelante con ese carrito que tenemos que cambiarle la bateria amor jaja</p>
   </article>
 
   <article data-day="16" data-type="note" data-tone="vino">
     <span>Para ti hoy 🤍</span>
     <h3>Un año recordándolo</h3>
-    <p>Sé lo mucho que pesa llegar a este primer año. En cada historia que cuentas de tu papá y 
+    <p>Sé lo mucho que pesa llegar a este primer año. En cada historia que cuentas de tu papá y
       en cada visita al cementerio se nota el amor inmenso que te tenía y lo mucho que te mimaba;
-       ese cariño sigue muy vivo en tus recuerdos y en la huella que dejó en ti.<br><br>
-       Hoy es un día para sentirlo como necesites, sin exigirte estar bien ni hacerte la fuerte. 
-       Recuerda que el siempre te acompaña y ve por ti, estoy seguro que el esta totalmente orgulloso de ver como dia a dia te conviertes en tu mejor version, en la mujer mas fuerte, decidida y trabajadora sin perder tu forma de ser alegre, calida y humana como ninguna otra persona. Si quieres hablar de él y recordar anécdotas, 
-        te escucho con todo el corazón; si prefieres estar en silencio, estoy a tu lado acompañándote.
-      </p>
+      ese cariño sigue muy vivo en tus recuerdos y en la huella que dejó en ti.<br><br>
+      Hoy es un día para sentirlo como necesites, sin exigirte estar bien ni hacerte la fuerte.
+      Recuerda que el siempre te acompaña y ve por ti, estoy seguro que el esta totalmente orgulloso de ver como dia a
+      dia te conviertes en tu mejor version, en la mujer mas fuerte, decidida y trabajadora sin perder tu forma de ser
+      alegre, calida y humana como ninguna otra persona. Si quieres hablar de él y recordar anécdotas,
+      te escucho con todo el corazón; si prefieres estar en silencio, estoy a tu lado acompañándote.
+    </p>
   </article>
 
   <article data-day="17" data-type="texto" data-tone="vino">
     <span>Cumplido del dia</span>
     <h3>Para la unica e inigualable Eli Rubio</h3>
-    <p>En este dia que es especial, quiero decirte que 
-      admiro mucho tu forma de ser, tu dedicación a lo 
-      que amas y tu capacidad para enfrentar los desafios de la vida. 
+    <p>En este dia que es especial, quiero decirte que
+      admiro mucho tu forma de ser, tu dedicación a lo
+      que amas y tu capacidad para enfrentar los desafios de la vida.
       Eres una persona fuerte, inteligente y hermosa, y me siento muy afortunado de tenerte a mi lado.
       <br><br>
-      
-      </p>
+
+    </p>
   </article>
 
   <article data-day="18" data-type="vale">
     <span>Vale de Fotos 📸</span>
     <h3>Fotógrafo personal</h3>
-    <p>Válido para que en nuestra próxima salida sea tu fotógrafo personal con toda la paciencia del mundo hasta conseguir tu foto perfecta.</p>
+    <p>Válido para que en nuestra próxima salida sea tu fotógrafo personal con toda la paciencia del mundo hasta
+      conseguir tu foto perfecta.</p>
   </article>
 
   <article data-day="19" data-type="texto" data-tone="vino">
-    <span>Complicidad 😂</span>
-    <h3>Nuestra mejor risa</h3>
-    <p>Amor mío, me encanta cuando nos atacamos de risa por cualquier ocurrencia nuestra. No cambio esos ratos por nada.</p>
+    <span>Nuestro idioma 🎧</span>
+    <h3>Contigo hasta el silencio es cómodo</h3>
+    <p>Lo que más me gusta de nosotros no son solo las frases bonitas, sino esas llamadas en las que no hace falta
+      rellenar cada segundo, en cambio a veces basta con escucharnos al de fondo mientras ve tik toks, reírnos de
+      cualquier tontería y sentir que, incluso sin decir nada estoy justo donde quiero estar.</p>
   </article>
 
-  <article data-day="20" data-type="vale">
-    <span>Mañana Consentida ☕</span>
-    <h3>Café o desayuno incluido</h3>
-    <p>Vale por un café o desayuno preparado por mí (o llevado hasta donde estés la próxima vez que coincidamos temprano).</p>
+  <article data-day="20" data-type="texto" data-tone="vino">
+    <span>Para mi amor bella</span>
+    <h3>Mi amor verdadero y mi mejor amiga</h3>
+    <p>Me encanta que antes de ser todo lo que somos hoy hayamos sido amigos. Por eso contigo no tengo que actuar ni
+      fingir nada: puedo reírme como loco por cualquier ocurrencia, mostrarte mis miedos sin filtro y saber que tengo al
+      lado a mi persona favorita.</p>
   </article>
 
-  <article data-day="21" data-type="texto">
-    <span>Recta Final 🎄</span>
+  <article data-day="21" data-type="texto" data-tone="vino">
+    <span>Te amo</span>
+    <h3>Por cómo eres de verdad</h3>
+    <p>Me encanta que contigo nada es de adorno. Admiro tu carácter, lo clara que eres con lo que quieres y cómo cuidas
+      de verdad a quienes amas. No te elegí por una versión idealizada ni de película; te elijo cada día por lo real y
+      auténtica que eres.</p>
+  </article>
+
+  <article data-day="22" d="texto" ata-type data-ton="texto">
+    <span>Recta Final</span>
     <h3>Mi mejor regalo</h3>
     <p>Ya casi llegamos a Navidad, mi amor. Solo quería recordarte que cerrar este año contigo es mi mejor regalo.</p>
-  </article>
-
-  <article data-day="22" data-type="vale" data-tone="vino">
-    <span>Desconexión Total 📵</span>
-    <h3>Tarde sin pantallas</h3>
-    <p>Vale por un rato juntos con los teléfonos en silencio y toda mi atención puesta en platicar, jugar o descansar contigo.</p>
   </article>
 
   <article data-day="23" data-type="texto">
     <span>Víspera de Nochebuena ❤️</span>
     <h3>Gracias por este año</h3>
-    <p>A un día de Navidad quiero agradecerte por cada risa, por tu compañía y por todos los buenos momentos que compartimos este año. Qué suerte tengo contigo.</p>
+    <p>A un día de Navidad quiero agradecerte por cada risa, por tu compañía y por todos los buenos momentos que
+      compartimos este año. Qué suerte tengo contigo.</p>
   </article>
 
   <article data-day="24" data-type="vale" data-tone="vino">
     <span>Gran Final • Nochebuena 🎁</span>
     <h3>¡Feliz Navidad, Elisa!</h3>
-    <p>Feliz Navidad, Elisa. Gracias por estar en mi vida, amor mío. Tu regalo final es un vale por una cita de noche tú y yo solos… lista para estrenar ese vestido rojo.</p>
+    <p>Feliz Navidad, Elisa. Gracias por estar en mi vida, amor mío. Tu regalo final es un vale por una cita de noche tú
+      y yo solos… lista para estrenar ese vestido rojo.</p>
   </article>
 </template>
 
@@ -202,8 +230,8 @@
 <template id="day-card-template">
   <button class="day" type="button">
     <svg class="envelope-fold" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
-      <path class="fold-top" d="M0 0H120V7L64 53Q60 57 56 53L0 7Z"/>
-      <path class="fold-lines" d="M0 7L56 53Q60 57 64 53L120 7M0 100L46 47M120 100L74 47"/>
+      <path class="fold-top" d="M0 0H120V7L64 53Q60 57 56 53L0 7Z" />
+      <path class="fold-lines" d="M0 7L56 53Q60 57 64 53L120 7M0 100L46 47M120 100L74 47" />
     </svg>
     <span class="day-number" aria-hidden="true"></span>
     <span class="day-seal" aria-hidden="true"></span>
@@ -214,8 +242,11 @@
 <!-- Vale adicional del sobre del día 1. -->
 <template id="welcome-coupon-template">
   <section class="welcome-coupon" aria-labelledby="welcome-coupon-title">
-    <svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>
+    <svg class="icon" aria-hidden="true">
+      <use href="#i-ticket" />
+    </svg>
     <h3 id="welcome-coupon-title">Vale para comida</h3>
-    <p>Tú eliges lo que vamos a comer hoy, y yo encantado porque tienes buenos gustos (No te preocupes por el pago jaja)</p>
+    <p>Tú eliges lo que vamos a comer hoy, y yo encantado porque tienes buenos gustos (No te preocupes por el pago jaja)
+    </p>
   </section>
 </template>
